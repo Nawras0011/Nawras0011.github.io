@@ -35,7 +35,8 @@ description: Use when changing, extending or debugging the Amlak (أملاك) pr
 1. ملف هجرة **جديد** `supabase/migrations/000N_<وصف>.sql` فيه `alter table … add column …`. لا تعدّل هجرة سبق تطبيقها على المشروع الحقيقي.
 2. أضف الحقل إلى مصفوفة `fields` في النموذج المناسب في `views.js` (النموذج يرسل كل حقوله كما هي إلى الجدول).
 3. اعرضه حيث يلزم: عمود في `table([...])` أو زوج في `kv([...])`.
-4. إن كان يُستورد أو يُصدَّر: `IMPORT_SHEETS` و`planImport` أو أعمدة `exportXlsx` في `io.js`.
+4. إن كان يُستورد: أضف العمود **في آخر** `IMPORT_SHEETS.<sheet>.cols` واقرأه في `planImport` (في `io.js`). الاختبار يملأ صفوف الاستيراد بالترتيب، فعمود في الوسط يزيح بياناته. وإن كان يظهر في تقرير مُصدَّر فأضفه لأعمدة `exportXlsx` في `VIEWS.reports`.
+5. غطِّه في `dev/e2e.mjs` (تعبئته في النموذج والتحقق من ظهوره).
 
 ## إضافة جدول وشاشة جديدة
 
@@ -50,14 +51,18 @@ description: Use when changing, extending or debugging the Amlak (أملاك) pr
 cd dev && npm install
 bash stack.sh --check                      # يبني قاعدة محلية ويشغّل فحوص القاعدة
 bash stack.sh &                            # يشغّل التطبيق على http://localhost:8787/amlak/
+until curl -sf -o /dev/null http://localhost:8787/amlak/; do sleep 1; done   # انتظر حتى يجهز
 NODE_PATH=$(npm root -g) node e2e.mjs      # اختبار المتصفح الكامل
+pkill -f 'node server.mjs'                 # أوقف الخادم بعد الانتهاء
 ```
+
+المتطلبات: صلاحية root، Postgres 16 مثبت محلياً، وPlaywright مثبت عمومياً (كلها جاهزة في جلسات Claude Code السحابية).
 
 `server.mjs` يحاكي جزءاً صغيراً من واجهة Supabase (فلاتر `eq`، ترتيب، إدراج، تعديل، حذف، `rpc`). إن استخدمت في الواجهة ميزة أخرى من supabase-js (مثل `in()` أو تضمين جداول) فأضفها للمحاكي أو لن يعمل الاختبار المحلي. الاختبار يجب أن ينتهي بـ `DATABASE CHECKS PASSED` و`E2E PASSED`؛ لا تقل «يعمل» قبل رؤيتهما.
 
 ## النشر
 
-- **القاعدة**: طبّق ملف الهجرة الجديد على مشروع Supabase بأداة `apply_migration` (اسم المشروع ومعرّفه في `docs/amlak/README.md`). بعدها شغّل `get_advisors` للأمان.
+- **القاعدة**: طبّق ملف الهجرة الجديد على مشروع Supabase بأداة `apply_migration` (اسم المشروع ومعرّفه في جدول الإعداد في `docs/amlak/README.md`؛ إن كان مكتوباً «لم يُنشأ بعد» فلا يوجد ما تنشر عليه: أخبر المستخدم). بعدها شغّل `get_advisors` للأمان.
 - **الواجهة**: GitHub Pages ينشر الفرع الافتراضي. الدمج إليه هو النشر؛ لا تدمج بدون طلب صريح.
 - رابط تفعيل البريد يعتمد على **Site URL** في إعدادات Auth بمشروع Supabase؛ يجب أن يكون رابط صفحة `amlak/` المنشورة.
 

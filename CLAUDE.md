@@ -12,7 +12,8 @@ Before touching `amlak/`, `supabase/` or `dev/`, load the `amlak-dev` skill
 Run before pushing any change to the app:
 
     cd dev && npm install && bash stack.sh --check
-    bash stack.sh &          # then: NODE_PATH=$(npm root -g) node e2e.mjs
+    bash stack.sh &          # wait until http://localhost:8787/amlak/ answers, then:
+    NODE_PATH=$(npm root -g) node e2e.mjs
 
 Do not merge to the default branch (that deploys) or apply migrations to the
 real Supabase project unless the user asks.
