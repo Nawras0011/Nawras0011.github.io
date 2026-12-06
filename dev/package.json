@@ -1,0 +1,13 @@
+{
+  "name": "amlak-dev",
+  "private": true,
+  "type": "module",
+  "description": "Local test stack for the Amlak property management app (not deployed).",
+  "scripts": {
+    "stack": "bash stack.sh",
+    "test": "NODE_PATH=$(npm root -g) node e2e.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.0"
+  }
+}
