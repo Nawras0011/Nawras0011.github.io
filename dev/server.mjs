@@ -211,7 +211,9 @@ http.createServer(async (req, res) => {
     // The deployed config.js points at the real project; locally it points here.
     if (url.pathname === '/amlak/config.js') {
       res.writeHead(200, { 'content-type': MIME['.js'] });
-      return res.end(`window.AMLAK_CONFIG = { supabaseUrl: 'http://localhost:${PORT}', supabaseKey: 'local-anon-key' };`);
+      // API_URL / API_KEY point the page at another backend, e.g. the Docker stack in server/.
+      const api = process.env.API_URL || `http://localhost:${PORT}`;
+      return res.end(`window.AMLAK_CONFIG = { supabaseUrl: '${api}', supabaseKey: '${process.env.API_KEY || 'local-anon-key'}' };`);
     }
     let file = path.join(ROOT, decodeURIComponent(url.pathname));
     if (!file.startsWith(ROOT)) return send(res, 403, {});

@@ -55,6 +55,8 @@ function authScreen(mode = 'in', message) {
     }
   };
   const forgot = async () => {
+    // A self-hosted backend has no mail server, so a reset link cannot be sent.
+    if (window.AMLAK_CONFIG.noEmail) { err.textContent = 'اطلب من مدير النظام كلمة مرور مؤقتة لحسابك.'; return; }
     if (!email.value.trim()) { err.textContent = 'اكتب بريدك أولاً.'; return; }
     await attempt(async () => ok(await sb.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: here })),
       'أرسلنا رابط تغيير كلمة المرور إلى بريدك.');

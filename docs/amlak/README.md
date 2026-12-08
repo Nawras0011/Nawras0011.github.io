@@ -1,19 +1,37 @@
 # أملاك — نظام إدارة العقارات والإيجارات
 
-واجهة عربية تعمل من المتصفح والجوال، والبيانات محفوظة في قاعدة سحابية (Supabase) بتسجيل دخول.
+واجهة عربية تعمل من المتصفح والجوال، والبيانات محفوظة في قاعدة بيانات على سيرفرك الخاص بتسجيل دخول.
 
 ## الإعداد (مرة واحدة)
 
-1. **مشروع Supabase**: أنشئ مشروعاً باسم `amlak`، ثم طبّق عليه `supabase/migrations/0001_amlak_schema.sql` (من SQL Editor أو بأداة `apply_migration`).
-2. **الربط**: ضع رابط المشروع والمفتاح العام (publishable key) في `amlak/config.js`. المفتاح العام آمن للنشر؛ الحماية من Row Level Security.
-3. **رابط التفعيل**: في Supabase ← Authentication ← URL Configuration اجعل **Site URL** رابط الصفحة المنشورة: `https://nawras0011.github.io/amlak/`.
-4. **النشر**: ادمج الفرع في الفرع الرئيسي؛ GitHub Pages ينشر المجلد `amlak/` تلقائياً.
-5. افتح الصفحة، أنشئ حسابك، واكتب اسم المنشأة. لإضافة موظف: ينشئ حسابه أولاً ثم تضيف بريده من «الإعدادات».
+الخادم الخلفي يعمل على سيرفرك الخاص (Oracle Cloud) بحاويات Docker: Postgres + GoTrue (تسجيل الدخول) + PostgREST + Caddy (HTTPS تلقائي). كل شيء في مجلد `server/`.
+
+1. **افتح المنفذين 80 و443** في لوحة Oracle: Networking ← Virtual Cloud Networks ← الشبكة ← Security Lists ← Add Ingress Rules: المصدر `0.0.0.0/0`، البروتوكول TCP، المنفذ `80`، ثم قاعدة ثانية للمنفذ `443`.
+2. **ثبّت** بأمر واحد من داخل السيرفر (SSH):
+
+       curl -fsSL https://raw.githubusercontent.com/Nawras0011/Nawras0011.github.io/main/server/install.sh | sudo bash
+
+   يثبّت Docker، يولّد كلمات السر (تبقى على السيرفر في `/opt/amlak/.env`)، يطبّق القاعدة، يختبر نفسه، ثم يطبع `supabaseUrl` و`supabaseKey`.
+3. **الربط**: ضع القيمتين في `amlak/config.js` وادمج في الفرع الرئيسي. القيمتان عامتان وآمنتان للنشر؛ الحماية من Row Level Security.
+4. افتح الصفحة، أنشئ حسابك، واكتب اسم المنشأة. لإضافة موظف: ينشئ حسابه أولاً ثم تضيف بريده من «الإعدادات».
+5. **اقفل التسجيل** بعد إنشاء حسابات الجميع: `sudo bash /opt/amlak/install.sh lock` (ولفتحه مؤقتاً: `unlock`).
 
 | | |
 |---|---|
-| مشروع Supabase | لم يُنشأ بعد |
-| رابط النظام بعد النشر | https://nawras0011.github.io/amlak/ |
+| الخادم | يُملأ بعد التثبيت (العنوان يطبعه المثبّت) |
+| رابط النظام | https://nawras0011.github.io/amlak/ |
+
+### أوامر الخادم
+
+    sudo bash /opt/amlak/install.sh status                  # الحالة وقيم الربط
+    sudo bash /opt/amlak/install.sh backup                  # نسخة احتياطية الآن (وتلقائياً كل ليلة، تُحفظ 14 يوماً في /opt/amlak/backups)
+    sudo bash /opt/amlak/install.sh lock | unlock           # قفل/فتح إنشاء الحسابات
+    sudo bash /opt/amlak/install.sh reset-password بريد     # كلمة مرور مؤقتة لحساب
+    sudo bash /opt/amlak/install.sh                         # تحديث: يطبّق الهجرات الجديدة فقط
+
+- لا يوجد خادم بريد: الحساب يتفعّل فوراً بدون رسالة تأكيد، و«نسيت كلمة المرور» لا يرسل بريداً؛ استخدم `reset-password`.
+- النسخ الاحتياطية على نفس السيرفر؛ انسخ مجلد `/opt/amlak/backups` لمكان آخر بين فترة وأخرى.
+- العنوان من نوع `<ip>.sslip.io` مرتبط بعنوان IP؛ إن تغيّر الـIP أعد التثبيت بـ`AMLAK_HOST` وحدّث `config.js`.
 
 ## الاستخدام اليومي
 

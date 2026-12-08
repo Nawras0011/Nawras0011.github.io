@@ -5,7 +5,7 @@ description: Use when changing, extending or debugging the Amlak (أملاك) pr
 
 # تطوير نظام «أملاك»
 
-نظام إدارة عقارات وإيجارات: واجهة ثابتة (بدون build) على GitHub Pages + قاعدة بيانات وتسجيل دخول على Supabase. قواعد المجال (عقود، أقساط، سندات، صيانة) في مهارات الحساب `property-management-app-builder` و`rent-collection-manager` و`maintenance-requests-manager`؛ هذه المهارة تشرح **أين يوجد كل شيء في هذا المستودع وكيف تغيّره بأمان**.
+نظام إدارة عقارات وإيجارات: واجهة ثابتة (بدون build) على GitHub Pages + قاعدة بيانات وتسجيل دخول بواجهة متوافقة مع Supabase مستضافة على سيرفر المستخدم (`server/`). قواعد المجال (عقود، أقساط، سندات، صيانة) في مهارات الحساب `property-management-app-builder` و`rent-collection-manager` و`maintenance-requests-manager`؛ هذه المهارة تشرح **أين يوجد كل شيء في هذا المستودع وكيف تغيّره بأمان**.
 
 ## خريطة الملفات
 
@@ -15,7 +15,8 @@ description: Use when changing, extending or debugging the Amlak (أملاك) pr
 | `amlak/js/core.js` | المساعدات، طبقة البيانات (`insertRow/updateRow/deleteRow/rpc/reload`)، الحالات المشتقة (`inst`, `contractState`, `unitState`)، عناصر الواجهة (`openForm`, `table`, `card`). |
 | `amlak/js/views.js` | الشاشات: `VIEWS.<route>` لكل صفحة، ونماذج الإدخال `xxxForm()`. |
 | `amlak/js/io.js` | سند القبض المطبوع، التقارير، تصدير واستيراد الإكسل. آخر سطر `boot()`. |
-| `amlak/config.js` | رابط مشروع Supabase والمفتاح العام (publishable). |
+| `amlak/config.js` | رابط الخادم والمفتاح العام (anon). |
+| `server/` | الخادم المستضاف ذاتياً: `install.sh`، `docker-compose.yml`، `Caddyfile`، `db/init.sh`. |
 | `amlak/vendor/` | مكتبات منسوخة محلياً (supabase-js، ExcelJS، الخط). لا CDN. |
 | `dev/` | بيئة اختبار محلية: `stack.sh`، `rls-test.sql`، `server.mjs`، `e2e.mjs`. لا تُنشر. |
 
@@ -62,9 +63,11 @@ pkill -f 'node server.mjs'                 # أوقف الخادم بعد الا
 
 ## النشر
 
-- **القاعدة**: طبّق ملف الهجرة الجديد على مشروع Supabase بأداة `apply_migration` (اسم المشروع ومعرّفه في جدول الإعداد في `docs/amlak/README.md`؛ إن كان مكتوباً «لم يُنشأ بعد» فلا يوجد ما تنشر عليه: أخبر المستخدم). بعدها شغّل `get_advisors` للأمان.
+- **الخادم**: مستضاف ذاتياً على سيرفر المستخدم (Oracle Cloud) من مجلد `server/`: Postgres + GoTrue + PostgREST + Caddy بـDocker Compose، متوافق مع supabase-js (المسارات `/auth/v1` و`/rest/v1`). ليس مشروع Supabase سحابي؛ أدوات Supabase MCP لا تصل إليه.
+- **القاعدة**: الهجرة الجديدة تُطبَّق بإعادة تشغيل المثبّت على السيرفر (`sudo bash /opt/amlak/install.sh`)؛ ينزّل الفرع الافتراضي ويطبّق الملفات غير المطبّقة فقط (مسجّلة في `private.applied_migrations`). أي أن الهجرة يجب أن تكون مدموجة في الفرع الافتراضي أولاً، والمستخدم هو من يشغّل الأمر (لا وصول لنا للسيرفر).
 - **الواجهة**: GitHub Pages ينشر الفرع الافتراضي. الدمج إليه هو النشر؛ لا تدمج بدون طلب صريح.
-- رابط تفعيل البريد يعتمد على **Site URL** في إعدادات Auth بمشروع Supabase؛ يجب أن يكون رابط صفحة `amlak/` المنشورة.
+- لا خادم بريد: `GOTRUE_MAILER_AUTOCONFIRM=true`، ولا رسائل استعادة كلمة المرور (البديل `install.sh reset-password`). CORS في `server/Caddyfile` مقصور على أصل صفحة GitHub Pages.
+- تعديل `server/` يُختبر محلياً بـDocker: `AMLAK_SKIP_SYSTEM=1 AMLAK_SRC=$PWD AMLAK_DIR=<مجلد مؤقت> AMLAK_PUBLIC_URL=http://localhost:8090 AMLAK_SITE_ADDRESS=:80 AMLAK_HTTP_PORT=8090 AMLAK_HTTPS_PORT=8443 AMLAK_APP_URL=http://localhost:8787 bash server/install.sh`، ثم `API_URL=… API_KEY=… node dev/server.mjs` و`e2e.mjs` ضد الخادم الحقيقي.
 
 ## أخطاء شائعة
 

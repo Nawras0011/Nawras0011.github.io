@@ -1,0 +1,32 @@
+# Public entry point. Routes the two API paths the app uses and answers the
+# browser's CORS checks, allowing only the site the app is served from.
+{$SITE_ADDRESS} {
+	@cors_preflight method OPTIONS
+	handle @cors_preflight {
+		header Access-Control-Allow-Origin "{$APP_ORIGIN}"
+		header Access-Control-Allow-Methods "GET, POST, PATCH, PUT, DELETE, OPTIONS"
+		header Access-Control-Allow-Headers "authorization, apikey, content-type, prefer, range, accept-profile, content-profile, x-client-info, x-supabase-api-version"
+		header Access-Control-Max-Age "86400"
+		respond 204
+	}
+
+	handle_path /auth/v1/* {
+		reverse_proxy auth:9999 {
+			header_down -Access-Control-Allow-Origin
+			header_down -Access-Control-Expose-Headers
+		}
+	}
+	handle_path /rest/v1/* {
+		reverse_proxy rest:3000 {
+			header_down -Access-Control-Allow-Origin
+			header_down -Access-Control-Expose-Headers
+		}
+	}
+	handle {
+		respond "Amlak API" 200
+	}
+
+	header Access-Control-Allow-Origin "{$APP_ORIGIN}"
+	header Access-Control-Expose-Headers "content-range, content-profile"
+	header Vary "Origin"
+}
