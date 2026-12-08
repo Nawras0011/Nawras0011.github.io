@@ -17,7 +17,7 @@ const monthsAgo = (n) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(
 const browser = await chromium.launch();
 const errors = [];
 async function newUser(viewport = { width: 1280, height: 900 }) {
-  const ctx = await browser.newContext({ viewport, locale: 'ar-SA', acceptDownloads: true });
+  const ctx = await browser.newContext({ viewport, locale: 'ar-SA', acceptDownloads: true, deviceScaleFactor: Number(process.env.DSF || 1) });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   // Refused requests (tested on purpose below) log a generic resource error; real script errors still count.
