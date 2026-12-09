@@ -196,7 +196,8 @@ try {
   await a.locator('a.rowlink').first().focus();
   await a.keyboard.press('Enter');
   await a.waitForURL(/#\/contract\//);
-  expect(await a.evaluate(() => document.activeElement.tagName) === 'H1', 'focus should move to the new screen heading');
+  await a.waitForFunction(() => document.activeElement.tagName === 'H1', null, { timeout: 5000 })
+    .catch(() => expect(false, 'focus should move to the new screen heading'));
   expect((await a.title()).endsWith('— أملاك') && !(await a.title()).startsWith('أملاك'), 'page title should name the screen');
   expect(await a.locator('.nav [aria-current=page]').count() === 1, 'current menu item should be marked');
 
