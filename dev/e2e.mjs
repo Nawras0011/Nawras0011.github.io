@@ -191,6 +191,15 @@ try {
   await a.getByText('منتهٍ').waitFor();
   expect(await a.locator('section:has-text("جدول الأقساط") tbody tr').count() === 4, 'future installments should be dropped');
 
+  say('keyboard: a table row opens its detail page, focus lands on the heading');
+  await a.goto(`${URL}#/contracts`);
+  await a.locator('a.rowlink').first().focus();
+  await a.keyboard.press('Enter');
+  await a.waitForURL(/#\/contract\//);
+  expect(await a.evaluate(() => document.activeElement.tagName) === 'H1', 'focus should move to the new screen heading');
+  expect((await a.title()).endsWith('— أملاك') && !(await a.title()).startsWith('أملاك'), 'page title should name the screen');
+  expect(await a.locator('.nav [aria-current=page]').count() === 1, 'current menu item should be marked');
+
   say('another account sees nothing, then joins as staff');
   const b = await newUser({ width: 390, height: 800 });
   const emailB = `staff${stamp}@test.local`;

@@ -12,7 +12,7 @@ const ui = { collections: 'overdue', contracts: 'current', maintenance: 'open' }
 // ------------------------------------------------------------------ boot & auth
 async function boot() {
   if (!sb) {
-    app().replaceChildren(h('div', { class: 'auth' }, h('div', { class: 'card' },
+    app().replaceChildren(h('main', { class: 'auth' }, h('div', { class: 'card' },
       h('h1', {}, 'أملاك'),
       h('p', {}, 'لم يتم ربط النظام بقاعدة البيانات بعد.'),
       h('p', { class: 'muted small' }, 'أضف رابط مشروع Supabase والمفتاح العام في الملف amlak/config.js.'))));
@@ -62,7 +62,7 @@ function authScreen(mode = 'in', message) {
       'أرسلنا رابط تغيير كلمة المرور إلى بريدك.');
   };
 
-  app().replaceChildren(h('div', { class: 'auth' }, h('div', { class: 'card' },
+  app().replaceChildren(h('main', { class: 'auth' }, h('div', { class: 'card' },
     h('h1', {}, 'أملاك'),
     h('div', { class: 'muted' }, 'نظام إدارة العقارات والإيجارات'),
     h('div', { class: 'tabs' },
@@ -110,7 +110,7 @@ async function enter() {
     if (!location.hash) location.hash = '#/dashboard';
     render();
   } catch (e) {
-    app().replaceChildren(h('div', { class: 'auth' }, h('div', { class: 'card' },
+    app().replaceChildren(h('main', { class: 'auth' }, h('div', { class: 'card' },
       h('h2', {}, 'تعذر تحميل البيانات'), h('p', {}, errText(e)),
       h('button', { class: 'btn primary', onclick: enter }, 'إعادة المحاولة'),
       ' ', h('button', { class: 'btn', onclick: () => sb.auth.signOut() }, 'تسجيل الخروج'))));
@@ -128,20 +128,35 @@ function render() {
   const counts = { collections: overdue, maintenance: openMaint };
   const active = { property: 'properties', contract: 'contracts', tenant: 'tenants' }[name] || name || 'dashboard';
 
+  const setMenu = (open) => { shell.classList.toggle('menu', open); menuBtn.setAttribute('aria-expanded', String(open)); };
+  const menuBtn = h('button', { class: 'btn sm', 'aria-label': 'القائمة', 'aria-expanded': 'false', 'aria-controls': 'side',
+    onclick: () => setMenu(!shell.classList.contains('menu')) }, '☰');
+  const main = h('main', { class: 'main', id: 'main', tabindex: '-1' }, view(id));
   const shell = h('div', { class: 'shell' },
-    h('header', { class: 'topbar noprint' },
-      h('button', { class: 'btn sm', 'aria-label': 'القائمة', onclick: () => shell.classList.toggle('menu') }, '☰'),
-      h('span', {}, S.org.name)),
-    h('aside', { class: 'side noprint', onclick: () => shell.classList.remove('menu') },
+    h('header', { class: 'topbar noprint' }, menuBtn, h('span', {}, S.org.name)),
+    h('aside', { class: 'side noprint', id: 'side', onclick: () => setMenu(false) },
+      // Skips the menu (on a phone the menu is closed, so there is nothing to skip).
+      // Not an in-page #link: the hash is the route.
+      h('a', { class: 'skip', href: '#', onclick: (e) => { e.preventDefault(); main.focus(); } }, 'تخطَّ إلى المحتوى'),
       h('div', { class: 'brand' }, h('b', {}, 'أملاك'), h('span', {}, S.org.name)),
-      h('nav', { class: 'nav' }, NAV.map(([key, label]) => h('a', { href: `#/${key}`, class: key === active ? 'on' : '' },
-        label, counts[key] ? h('span', { class: 'count' }, counts[key]) : null))),
+      h('nav', { class: 'nav', 'aria-label': 'القائمة الرئيسية' }, NAV.map(([key, label]) => h('a', {
+        href: `#/${key}`, class: key === active ? 'on' : '', 'aria-current': key === active ? 'page' : null,
+      }, label, counts[key] ? h('span', { class: 'count' }, counts[key]) : null))),
       h('div', { class: 'side-foot' }, S.user.email)),
-    h('main', { class: 'main' }, view(id)));
-  shell.addEventListener('click', (e) => { if (e.target === shell) shell.classList.remove('menu'); });
+    main);
+  shell.addEventListener('click', (e) => { if (e.target === shell) setMenu(false); });
+  shell.addEventListener('keydown', (e) => { if (e.key === 'Escape' && shell.classList.contains('menu')) { setMenu(false); menuBtn.focus(); } });
   app().replaceChildren(shell);
+  const h1 = main.querySelector('h1');
+  document.title = h1 ? `${h1.textContent} — أملاك` : 'أملاك — إدارة العقارات';
+  markScrollers();
 }
-window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+// A new screen: say so. Focus goes to its heading, which a screen reader then reads.
+window.addEventListener('hashchange', () => {
+  render(); window.scrollTo(0, 0);
+  const h1 = document.querySelector('main h1');
+  if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+});
 
 const head = (title, actions, crumb) => h('div', { class: 'head' },
   h('div', {}, crumb ? h('div', { class: 'crumb' }, crumb) : null, h('h1', {}, title)),
@@ -197,23 +212,23 @@ VIEWS.dashboard = () => {
       stat('المتأخرات', fmtNum(sum(overdue, (x) => x.remaining)), overdue.length ? 'bad' : '', 'ر.س')),
     h('div', { class: 'grid two' },
       card(h('span', {}, `دفعات متأخرة (${overdue.length})`),
-        table(instRow(true), overdue.slice(0, 8), { empty: 'لا توجد متأخرات.', onRow: (r) => go(`#/contract/${r.contract_id}`) })),
+        table(instRow(true), overdue.slice(0, 8), { empty: 'لا توجد متأخرات.', rowHref: (r) => `#/contract/${r.contract_id}` })),
       card(h('span', {}, `تستحق خلال 7 أيام (${week.length})`),
-        table(instRow(true), week.slice(0, 8), { empty: 'لا توجد دفعات قريبة.', onRow: (r) => go(`#/contract/${r.contract_id}`) })),
+        table(instRow(true), week.slice(0, 8), { empty: 'لا توجد دفعات قريبة.', rowHref: (r) => `#/contract/${r.contract_id}` })),
       card(h('span', {}, `عقود تنتهي قريباً أو انتهت مدتها (${ending.length})`),
         table([
           { label: 'المستأجر', cell: (c) => get('tenants', c.tenant_id).name },
           { label: 'الوحدة', cell: (c) => unitLabel(get('units', c.unit_id)) },
           { label: 'النهاية', cell: (c) => dateEl(c.end_date) },
           { label: '', cell: contractTag },
-        ], ending.slice(0, 8), { empty: 'لا توجد عقود قاربت على الانتهاء.', onRow: (c) => go(`#/contract/${c.id}`) })),
+        ], ending.slice(0, 8), { empty: 'لا توجد عقود قاربت على الانتهاء.', rowHref: (c) => `#/contract/${c.id}` })),
       card(h('span', {}, `صيانة مفتوحة (${maint.length})`),
         table([
           { label: '#', cell: (m) => h('span', { class: 'num' }, m.request_no) },
           { label: 'الطلب', cell: (m) => m.title },
           { label: 'العقار', cell: (m) => get('properties', m.property_id).name },
           { label: '', cell: (m) => tag(...MAINT_STATUS[m.status]) },
-        ], maint.slice(0, 8), { empty: 'لا توجد طلبات مفتوحة.', onRow: () => go('#/maintenance') }))));
+        ], maint.slice(0, 8), { empty: 'لا توجد طلبات مفتوحة.', rowHref: () => '#/maintenance' }))));
 };
 
 // ------------------------------------------------------------------ owners
@@ -459,7 +474,7 @@ VIEWS.contracts = () => {
       { label: 'الإيجار السنوي', cell: (c) => money(c.annual_rent) },
       { label: 'السداد', cell: (c) => CYCLES[c.cycle_months] },
       { label: 'الحالة', cell: contractTag },
-    ], rows, { empty: 'لا توجد عقود في هذا التصنيف.', onRow: (c) => go(`#/contract/${c.id}`) })));
+    ], rows, { empty: 'لا توجد عقود في هذا التصنيف.', rowHref: (c) => `#/contract/${c.id}` })));
 };
 
 function editContract(c) {
@@ -656,7 +671,7 @@ VIEWS.collections = () => {
       { label: '', cls: 'act', cell: (x) => (x.remaining > 0 ? [remind(x), h('button', { class: 'btn sm primary', onclick: () => receiptForm(x.contract, x) }, 'سند قبض')] : null) },
     ], rows, {
       empty: ui.collections === 'overdue' ? 'لا توجد دفعات متأخرة.' : 'لا توجد دفعات في هذا التصنيف.',
-      onRow: (x) => go(`#/contract/${x.contract_id}`),
+      rowHref: (x) => `#/contract/${x.contract_id}`,
       foot: ['الإجمالي', '', '', money(sum(rows, (x) => x.amount)), money(sum(rows, (x) => x.remaining)), '', ''],
     })));
 };

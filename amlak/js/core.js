@@ -252,6 +252,9 @@ function openDialog(build) {
   const dlg = h('dialog');
   const close = () => { dlg.close(); dlg.remove(); };
   dlg.append(build(close));
+  // Name the dialog after its heading so a screen reader announces what opened.
+  const title = dlg.querySelector('h2');
+  if (title) { title.id = title.id || `dlg${Date.now()}`; dlg.setAttribute('aria-labelledby', title.id); }
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   document.body.append(dlg);
   dlg.showModal();
@@ -272,7 +275,7 @@ function openForm({ title, fields, values = {}, submit = 'حفظ', onSubmit, onI
         set: (n, v) => { inputs[n].value = v ?? ''; },
       };
       const rows = fields.filter(Boolean).map((f) => {
-        const common = { name: f.name, required: f.required, placeholder: f.placeholder };
+        const common = { name: f.name, required: f.required, placeholder: f.placeholder, autocomplete: f.autocomplete || 'off' };
         let input;
         if (f.type === 'select') {
           input = h('select', common,
@@ -351,16 +354,34 @@ async function removeRow(table, id, question) {
 }
 
 // cols: [{label, cell: (row) => node|string, cls}]
-function table(cols, rows, { empty = 'لا توجد بيانات.', onRow, foot } = {}) {
+// rowHref(row) → hash of the row's detail page: the first cell becomes a real link
+// (keyboard and screen reader reach it) and a click anywhere on the row follows it.
+function table(cols, rows, { empty = 'لا توجد بيانات.', rowHref, foot, label = 'جدول بيانات' } = {}) {
   if (!rows.length) return h('div', { class: 'empty' }, empty);
-  return h('div', { class: 'tablewrap' }, h('table', {},
-    h('thead', {}, h('tr', {}, cols.map((c) => h('th', {}, c.label)))),
+  return h('div', { class: 'tablewrap', 'aria-label': label }, h('table', {},
+    h('thead', {}, h('tr', {}, cols.map((c) => h('th', {},
+      c.label || h('span', { class: 'sr' }, c.sr || (c.cls === 'act' ? 'إجراءات' : 'الحالة')))))),
     h('tbody', {}, rows.map((r) => h('tr', {
-      class: onRow ? 'click' : null,
-      onclick: onRow ? (e) => { if (!e.target.closest('button, a')) onRow(r); } : null,
-    }, cols.map((c) => h('td', { class: c.cls }, c.cell(r)))))),
+      class: rowHref ? 'click' : null,
+      onclick: rowHref ? (e) => { if (!e.target.closest('button, a')) go(rowHref(r)); } : null,
+    }, cols.map((c, i) => h('td', { class: c.cls },
+      rowHref && i === 0 ? h('a', { class: 'rowlink', href: rowHref(r) }, c.cell(r)) : c.cell(r)))))),
     foot ? h('tfoot', {}, h('tr', {}, foot.map((f) => h('td', {}, f)))) : null));
 }
+// A table wider than its box scrolls sideways: make that box reachable by keyboard.
+function markScrollers() {
+  for (const w of document.querySelectorAll('.tablewrap')) {
+    const scrolls = w.scrollWidth > w.clientWidth + 1;
+    if (scrolls) {
+      w.tabIndex = 0; w.setAttribute('role', 'group');
+      // Named after its card's heading where there is one, so two tables on a screen differ.
+      const title = w.closest('section')?.querySelector('h2');
+      if (title) { title.id = title.id || `t${Math.random().toString(36).slice(2, 8)}`; w.setAttribute('aria-labelledby', title.id); }
+    }
+    else { w.removeAttribute('tabindex'); w.removeAttribute('role'); w.removeAttribute('aria-labelledby'); }
+  }
+}
+window.addEventListener('resize', markScrollers);
 const card = (title, ...body) => h('section', { class: 'card' }, title ? h('h2', {}, title) : null, body);
 const stat = (k, v, cls, sub) => h('div', { class: `stat ${cls || ''}` },
   h('div', { class: 'k' }, k), h('div', { class: 'v' }, v, sub ? h('small', {}, ` ${sub}`) : null));

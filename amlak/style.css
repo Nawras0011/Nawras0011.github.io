@@ -95,8 +95,9 @@ label.field > small { display: block; color: var(--muted); font-size: 12px; marg
 .crumb { font-size: 13px; margin-bottom: 4px; }
 
 @media (max-width: 860px) {
-  .side { transform: translateX(100%); transition: transform .18s; width: 260px; }
-  .shell.menu .side { transform: none; }
+  /* hidden, not just off-screen: otherwise Tab walks through links nobody can see */
+  .side { transform: translateX(100%); visibility: hidden; transition: transform .18s, visibility .18s; width: 260px; }
+  .shell.menu .side { transform: none; visibility: visible; }
   .shell.menu::after { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 15; }
   .main { margin-inline-start: 0; padding: 14px 14px 60px; }
   .topbar {
@@ -128,12 +129,14 @@ label.field > small { display: block; color: var(--muted); font-size: 12px; marg
 .bar i { display: block; height: 100%; background: var(--brand); }
 
 /* ---------- tables */
-.tablewrap { overflow-x: auto; margin: 0 -16px -16px; }
+.tablewrap { position: relative; overflow-x: auto; margin: 0 -16px -16px; }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: start; font-weight: 500; color: var(--muted); font-size: 13px; padding: 8px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
 td { padding: 9px 16px; border-bottom: 1px solid #edf0ef; vertical-align: middle; }
 tr:last-child td { border-bottom: 0; }
 tr.click { cursor: pointer; }
+a.rowlink { color: inherit; text-decoration: none; display: block; }
+a.rowlink:focus-visible, .tablewrap:focus-visible, .skip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 tr.click:hover td { background: #f7faf9; }
 td.act { text-align: end; white-space: nowrap; }
 td.act .btn { margin-inline-start: 4px; }
@@ -195,3 +198,10 @@ dialog h2 { font-size: 18px; margin-bottom: 14px; }
   dialog[open] { position: static; width: 100%; max-height: none; margin: 0; box-shadow: none; }
   dialog::backdrop { display: none; }
 }
+
+/* ---- accessibility helpers */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; top: 8px; inset-inline-start: 8px; z-index: 50; background: #fff; color: var(--brand-ink); padding: 8px 14px; border-radius: 8px; font-weight: 700; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+main:focus, main h1:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
