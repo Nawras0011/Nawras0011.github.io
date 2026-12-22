@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://api.open-meteo.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>القطيف 3D — لعبة حياة على خريطة القطيف الحقيقية</title>
 <meta name="description" content="لعبة حياة ثلاثية الأبعاد تفتحها من المتصفح على خريطة القطيف الحقيقية: 5,532 مبنى من OpenStreetMap، والوقت والطقس وأوقات الصلاة حقيقية، وتلعب مع صاحبك بكود غرفة.">
 <meta property="og:title" content="القطيف 3D — لعبة حياة على خريطة القطيف الحقيقية">
@@ -114,13 +116,27 @@
     section{padding:60px 0}
     .wrap{padding:0 18px}
   }
+  /* ===== لمسات الجولة الثانية: أهداف لمس 44px، تركيز واضح، أرقام بعرض ثابت ===== */
+  .nav a{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px}
+  .quiet,.logo{display:inline-flex;align-items:center;min-height:44px}
+  .logo{gap:.28em}
+  .scroll{display:inline-flex;align-items:center;min-height:44px;padding:6px 16px}
+  .cta{min-height:52px}
+  .cta:active{transform:translateY(1px)}
+  .cta:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  .corners{font-variant-numeric:tabular-nums}
+  .skip{position:absolute;z-index:10;right:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+  .skip:focus-visible{top:12px}
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
     .hero-img{animation:none}
+    .cta{transition:none}
+    .cta:active{transform:none}
   }
 </style>
 </head>
 <body>
+<a class="skip" href="#city">تخطَّ إلى المحتوى</a>
 
 <header class="hero">
   <div class="top">
@@ -253,26 +269,6 @@
   </div>
 </footer>
 
-<script>
-// تفاصيل الزاوية: ساعة القطيف والتاريخ الهجري الآن، وحرارة القطيف الحالية من Open-Meteo إن توفرت
-(() => {
-  const el = document.getElementById('live');
-  let temp = '';
-  const tick = () => {
-    const now = new Date();
-    let t = '', h = '';
-    try { t = now.toLocaleTimeString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit' }); } catch (e) {}
-    try { h = now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
-    el.textContent = [t && 'الحين في القطيف ' + t, h, temp].filter(Boolean).join(' · ');
-  };
-  tick(); setInterval(tick, 30000);
-  const ctl = 'AbortController' in window ? new AbortController() : null;
-  if (ctl) setTimeout(() => ctl.abort(), 5000);
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=26.5585&longitude=50.01&current=temperature_2m', ctl ? { signal: ctl.signal } : {})
-    .then(r => r.ok ? r.json() : null)
-    .then(d => { const v = d && d.current && d.current.temperature_2m; if (typeof v === 'number') { temp = Math.round(v) + '° الحرارة'; tick(); } })
-    .catch(() => {});
-})();
-</script>
+<script src="landing.js" defer></script>
 </body>
 </html>
