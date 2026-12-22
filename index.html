@@ -3,33 +3,276 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>القطيف 3D — لعبة حياة واقعية</title>
-<meta name="description" content="لعبة حياة واقعية ثلاثية الأبعاد على خريطة القطيف الحقيقية: سيارات، شغل، طقس حقيقي، أوقات صلاة، ولعب مع الأصحاب.">
-<meta property="og:title" content="القطيف 3D 🌴">
-<meta property="og:description" content="عِش حياة كاملة في القطيف الحقيقية — العبها من المتصفح.">
+<title>القطيف 3D — لعبة حياة على خريطة القطيف الحقيقية</title>
+<meta name="description" content="لعبة حياة ثلاثية الأبعاد تفتحها من المتصفح على خريطة القطيف الحقيقية: 5,532 مبنى من OpenStreetMap، والوقت والطقس وأوقات الصلاة حقيقية، وتلعب مع صاحبك بكود غرفة.">
+<meta property="og:title" content="القطيف 3D — لعبة حياة على خريطة القطيف الحقيقية">
+<meta property="og:description" content="عِش يومك في القطيف الحقيقية — العبها من المتصفح بدون تحميل.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://nawras0011.github.io/qatif-hero.jpg">
+<meta name="theme-color" content="#b3b7b8">
+<link rel="preload" as="image" href="qatif-hero.jpg" imagesrcset="qatif-hero-1000.jpg 1000w, qatif-hero.jpg 2000w" imagesizes="100vw">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"القطيف 3D","url":"https://nawras0011.github.io/qatif/","description":"لعبة حياة ثلاثية الأبعاد في المتصفح على خريطة القطيف الحقيقية من OpenStreetMap.","gamePlatform":"Web browser","playMode":["SinglePlayer","MultiPlayer"],"inLanguage":"ar","image":"https://nawras0011.github.io/qatif-hero.jpg"}
+</script>
+<!-- الصور: لقطات من اللعبة نفسها (qatif/) صُوّرت من المتصفح؛ ليست صوراً مخزّنة ولا مولّدة -->
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1c2b3a,#3b2a1a);color:#fff;font-family:"Segoe UI",Tahoma,sans-serif;text-align:center}
-  main{max-width:640px;padding:32px 20px}
-  h1{font-size:54px;margin:0 0 6px;color:#ffd54a;text-shadow:0 5px 0 #7a4b00}
-  p{font-size:17px;line-height:1.9;opacity:.92}
-  a.play{display:inline-block;margin:18px 0;font-size:24px;font-weight:bold;padding:14px 52px;border-radius:32px;background:#ffd54a;color:#3a2600;text-decoration:none}
-  ul{list-style:none;padding:0;line-height:2.1;font-size:16px}
-  small{display:block;margin-top:22px;opacity:.6;font-size:12px;direction:ltr}
+  :root{
+    --haze:#b3b7b8;      /* لون سماء اللقطة */
+    --ink:#1d2320;       /* لون الإسفلت في اللقطة، للنص */
+    --ink-2:#3a423e;
+    --paper:#f1f2ef;
+    --line:#cfd3cf;
+    --accent:#8cc6b8;    /* لون قبة المسجد في اللقطة */
+    --accent-ink:#245e52;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{line-height:1.25;text-wrap:balance;margin:0}
+  p,li{text-wrap:pretty}
+  a{color:var(--accent-ink)}
+  a:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+  .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ===== الواجهة ===== */
+  .hero{position:relative;min-height:100svh;background:var(--haze);overflow:hidden;display:flex;flex-direction:column}
+  /* سماء اللقطة بنفس لون خلفية الواجهة، فالصورة تبدأ تحت النص بلا حافة */
+  .hero-img{position:absolute;left:0;right:0;top:max(200px,23vh);width:100%;height:auto;min-height:calc(100% - max(200px,23vh));object-fit:cover;object-position:50% 0;transform-origin:50% 100%;animation:settle 1.8s ease-out both}
+  @keyframes settle{from{transform:scale(1.05)}to{transform:none}}
+  .top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 32px 0}
+  .logo{font-weight:800;font-size:22px;letter-spacing:-.3px;color:var(--ink);text-decoration:none}
+  .logo span{font-weight:500;color:var(--ink-2)}
+  .nav{display:flex;gap:4px;padding:4px;border:1px solid rgba(29,35,32,.25);border-radius:999px;font-size:14px}
+  .nav a{color:var(--ink);text-decoration:none;padding:6px 14px;border-radius:999px}
+  .nav a:hover{background:rgba(29,35,32,.08)}
+  .corners{position:relative;z-index:2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 16px;padding:10px 32px 0;font-size:12px;color:var(--ink-2)}
+  .copy{position:relative;z-index:2;padding:5vh 32px 0;max-width:1000px}
+  .copy h1{font-size:clamp(34px,4.3vw,60px);font-weight:800;letter-spacing:-1px}
+  .copy p{font-size:clamp(16px,1.4vw,19px);margin:14px 0 0;max-width:610px;color:var(--ink-2)}
+  .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;margin-top:24px}
+  .cta{display:inline-block;background:var(--accent);color:var(--ink);font-weight:700;font-size:18px;padding:14px 30px;border-radius:12px;text-decoration:none;border:1px solid rgba(29,35,32,.18);transition:background .2s}
+  .cta:hover{background:#7dbcad}
+  .quiet{color:var(--ink);font-weight:600;font-size:15px}
+  .card{position:absolute;z-index:2;left:32px;bottom:32px;width:310px;padding:16px 18px;border-radius:16px;background:rgba(241,242,239,.74);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.6);font-size:14px}
+  .card h2{font-size:14px;font-weight:700;color:var(--ink-2)}
+  .card dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline}
+  .card dt{font-weight:800;font-size:20px;text-align:left}
+  .card dd{margin:0;color:var(--ink-2)}
+  .card small{display:block;margin-top:8px;font-size:11px;color:var(--ink-2)}
+  .scroll{position:absolute;z-index:2;right:32px;bottom:32px;font-size:13px;color:#fff;background:rgba(29,35,32,.8);padding:6px 14px;border-radius:999px;text-decoration:none}
+
+  /* ===== الأقسام ===== */
+  section{padding:84px 0;border-top:1px solid var(--line)}
+  .kicker{font-size:13px;font-weight:700;color:var(--accent-ink);margin:0 0 8px}
+  section h2{font-size:clamp(26px,3vw,38px);font-weight:800}
+  .lead{font-size:17px;color:var(--ink-2);max-width:620px;margin:12px 0 0}
+  .split{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center}
+  figure{margin:0}
+  figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+  figcaption{font-size:12px;color:var(--ink-2);margin-top:8px}
+  .figs{display:flex;gap:32px;margin-top:28px;flex-wrap:wrap}
+  .figs div{border-top:3px solid var(--ink);padding-top:8px;min-width:110px}
+  .figs b{display:block;font-size:34px;font-weight:800;line-height:1.1}
+  .figs span{font-size:14px;color:var(--ink-2)}
+  .rows{list-style:none;padding:0;margin:28px 0 0;border-top:1px solid var(--line)}
+  .rows li{display:grid;grid-template-columns:220px 1fr;gap:20px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .rows b{font-weight:700}
+  .rows > li > span{color:var(--ink-2)}
+  .dark{background:var(--ink);color:#e9ece9;border-top:0}
+  .dark .kicker{color:var(--accent)}
+  .dark .lead,.dark .rows > li > span{color:#c4cbc6}
+  .dark .rows,.dark .rows li{border-color:#3a423e}
+  .dark kbd{border-color:#c4cbc6}
+  .steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;counter-reset:s}
+  .steps li{border:1px solid var(--line);border-radius:14px;padding:20px;background:#fff;counter-increment:s}
+  .steps li::before{content:counter(s);display:block;font-size:32px;font-weight:800;line-height:1;margin-bottom:10px;color:var(--accent-ink)}
+  .steps b{display:block;margin-bottom:4px}
+  .steps li > span{color:var(--ink-2);font-size:15px}
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px;padding:0;list-style:none}
+  .keys li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;font-size:14px}
+  kbd{display:inline-block;min-width:26px;text-align:center;font-family:ui-monospace,Consolas,monospace;font-weight:700;border:1px solid var(--ink-2);border-bottom-width:2px;border-radius:6px;padding:0 6px;margin-left:6px;direction:ltr}
+  .note{margin-top:20px;font-size:14px;color:var(--ink-2)}
+  footer{background:var(--haze);padding:40px 0 28px;font-size:14px}
+  footer .row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .attr{margin:18px 0 0;font-size:12px;direction:ltr;text-align:left;color:var(--ink-2)}
+
+  /* ===== الجوال ===== */
+  @media (max-width:860px){
+    .hero{min-height:0}
+    .top{padding:16px 18px 0}
+    .nav{display:none}
+    .corners{padding:8px 18px 0;font-size:11px}
+    .copy{padding:26px 18px 0}
+    .hero-img{position:relative;top:auto;height:44svh;min-height:280px;margin-top:28px;object-position:60% 100%}
+    .card{position:static;width:auto;margin:0;border-radius:0;background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-bottom:1px solid var(--line);padding:18px}
+    .scroll{display:none}
+    .split{grid-template-columns:1fr;gap:28px}
+    .rows li{grid-template-columns:1fr;gap:2px}
+    .steps{grid-template-columns:1fr}
+    .keys{grid-template-columns:1fr 1fr}
+    section{padding:60px 0}
+    .wrap{padding:0 18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .hero-img{animation:none}
+  }
 </style>
 </head>
 <body>
+
+<header class="hero">
+  <div class="top">
+    <a class="logo" href="./">القطيف <span>3D</span></a>
+    <nav class="nav" aria-label="أقسام الصفحة">
+      <a href="#city">المدينة</a>
+      <a href="#time">الوقت والطقس</a>
+      <a href="#day">يومك</a>
+      <a href="#friends">مع صاحبك</a>
+    </nav>
+  </div>
+  <div class="corners">
+    <span class="num">26.5585° N · 50.010° E — Qatif</span>
+    <span id="live"></span>
+  </div>
+
+  <div class="copy">
+    <h1>عِش يومك في القطيف&nbsp;الحقيقية</h1>
+    <p>لعبة حياة ثلاثية الأبعاد تفتحها من المتصفح بدون تحميل ولا حساب: شوارع القطيف وبيوتها ومساجدها من خريطة OpenStreetMap، والوقت والطقس وأوقات الصلاة حقيقية&nbsp;للقطيف.</p>
+    <div class="actions">
+      <a class="cta" href="qatif/">ادخل القطيف وابدأ من بيتك</a>
+      <a class="quiet" href="#friends">كيف تلعب مع صاحبك</a>
+    </div>
+  </div>
+
+  <img class="hero-img" src="qatif-hero.jpg" srcset="qatif-hero-1000.jpg 1000w, qatif-hero.jpg 2000w" sizes="100vw" width="2000" height="1125" fetchpriority="high" decoding="async"
+       alt="لقطة من اللعبة: شوارع القطيف وبيوتها من الأعلى، طرق إسفلت ودوّار ونخيل، كلها مبنية من بيانات الخريطة">
+
+  <aside class="card" aria-label="أرقام من داخل اللعبة">
+    <h2>خريطة القطيف داخل اللعبة</h2>
+    <dl>
+      <dt class="num">5,532</dt><dd>مبنى من OpenStreetMap</dd>
+      <dt class="num">803</dt><dd>مقطع طريق وممر</dd>
+      <dt class="num">57</dt><dd>مكان باسمه: مطاعم وبنوك ومحطات&nbsp;بنزين</dd>
+    </dl>
+    <small>الأرقام محسوبة من بيانات الخريطة المضمّنة في اللعبة.</small>
+  </aside>
+
+  <a class="scroll" href="#city">انزل تحت تشوف وش فيها</a>
+</header>
+
 <main>
-  <h1>القطيف 3D 🌴</h1>
-  <p>لعبة حياة واقعية على خريطة <b>القطيف الحقيقية</b> — الشوارع والبيوت والمحلات من OpenStreetMap.</p>
-  <a class="play" href="qatif/">العب الحين ▶</a>
-  <ul>
-    <li>🕐 الوقت والتاريخ الهجري والشمس حقيقية · 🕌 أوقات الصلاة</li>
-    <li>🌤️ طقس القطيف الحالي · 🛰️ صور أقمار صناعية</li>
-    <li>🚗 سوق أي سيارة · 💼 توصيل طلبات ومشاوير · 📸 ساهر</li>
-    <li>👥 العب مع صاحبك أونلاين بكود غرفة</li>
-  </ul>
-  <p style="font-size:14px">يشتغل على الكمبيوتر (Chrome أو Edge أفضل). الأماكن حقيقية والأسعار داخل اللعبة خيالية.</p>
-  <small>Map data © OpenStreetMap contributors · Imagery © Esri, Maxar, Earthstar Geographics · Weather: Open-Meteo</small>
+  <section id="city">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">المدينة</p>
+        <h2>القطيف نفسها، مو مدينة&nbsp;تشبهها</h2>
+        <p class="lead">كل مبنى وطريق في اللعبة مأخوذ من مخطط حقيقي على خريطة OpenStreetMap. تسوق في طريق الخليج وشارع القدس وطريق الإمام علي بن أبي طالب، وتمر على مسجد القلعة ومسجد&nbsp;الحداد.</p>
+        <div class="figs">
+          <div><b class="num">5,532</b><span>مبنى</span></div>
+          <div><b class="num">803</b><span>مقطع طريق</span></div>
+          <div><b class="num">57</b><span>مكان باسمه</span></div>
+        </div>
+      </div>
+      <figure>
+        <img src="qatif-mosque.jpg" width="1200" height="675" loading="lazy" decoding="async" alt="لقطة من اللعبة: مسجد القلعة بقبته ومنارته بجانب طريق إسفلت">
+        <figcaption>لقطة من اللعبة: مسجد القلعة، مبني على مخططه في الخريطة.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="time" class="dark">
+    <div class="wrap">
+      <p class="kicker">الوقت والطقس</p>
+      <h2>الساعة عندك هي الساعة في&nbsp;اللعبة</h2>
+      <p class="lead">تفتح اللعبة العصر، تلقى القطيف عصر. تفتحها بالليل، تلقى الليل.</p>
+      <ul class="rows">
+        <li><b>الوقت والتاريخ الهجري</b><span>نفس توقيت القطيف لحظة ما تلعب.</span></li>
+        <li><b>الشمس</b><span>تطلع وتغيب حسب موقع القطيف على الخريطة.</span></li>
+        <li><b>أوقات الصلاة</b><span>محسوبة لإحداثيات القطيف، والصلاة الجاية تطلع لك في الشاشة.</span></li>
+        <li><b>الطقس</b><span>الحرارة والرطوبة والرياح الحالية من Open-Meteo.</span></li>
+        <li><b>صور الأقمار الصناعية</b><span>من Esri، تشغّلها وتطفيها بزر <kbd>G</kbd>.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="day">
+    <div class="wrap">
+      <p class="kicker">يومك</p>
+      <h2>بيت، سيارة، وشغل&nbsp;توصيل</h2>
+      <ul class="rows">
+        <li><b>تبدأ من بيتك</b><span>وسيارتك اللاندكروزر واقفة جنبه.</span></li>
+        <li><b>تشتغل</b><span>توصيل طلبات ومشاوير، تقبل الشغل بزر <kbd>J</kbd>.</span></li>
+        <li><b>تهتم بنفسك</b><span>عندك جوع وعطش وطاقة: كُل واشرب ونام لا&nbsp;تتعب.</span></li>
+        <li><b>تعبّي بنزين</b><span>بنزين 91 بـ <span class="num">2.18</span> ر.س للتر داخل اللعبة.</span></li>
+        <li><b>تنتبه للطريق</b><span>حدود سرعة وكاميرات ساهر، وتقدر تركب أي سيارة بالشارع، بس الشرطة&nbsp;تراقب.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="friends">
+    <div class="wrap">
+      <p class="kicker">مع صاحبك</p>
+      <h2>ادعُ صاحبك بكود&nbsp;غرفة</h2>
+      <ol class="steps">
+        <li><b>أنشئ غرفة</b><span>من شاشة البداية اضغط «أنشئ غرفة وادعُ صاحبك».</span></li>
+        <li><b>أرسل الكود</b><span>يطلع لك كود من <span class="num">5</span> حروف وأرقام، أرسله&nbsp;لصاحبك.</span></li>
+        <li><b>يدخل عندك</b><span>يكتب الكود ويضغط «ادخل عنده»، وتلعبون في نفس&nbsp;القطيف.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="before">
+    <div class="wrap">
+      <p class="kicker">قبل ما تبدأ</p>
+      <h2>أحسن تجربة على&nbsp;الكمبيوتر</h2>
+      <p class="lead">تشتغل أفضل على Chrome أو Edge في الكمبيوتر. على الجوال فيه أزرار لمس، بس اللعبة ثقيلة على بعض&nbsp;الأجهزة.</p>
+      <ul class="keys">
+        <li><kbd>WASD</kbd>مشي وقيادة</li>
+        <li><kbd>F</kbd>اركب أو انزل</li>
+        <li><kbd>E</kbd>تفاعل</li>
+        <li><kbd>J</kbd>اقبل شغل</li>
+        <li><kbd>M</kbd>الخريطة</li>
+        <li><kbd>H</kbd>البوري</li>
+        <li><kbd>T</kbd>سرعة الوقت</li>
+        <li><kbd>G</kbd>صور الأقمار</li>
+      </ul>
+      <p class="note">الأماكن حقيقية من الخريطة، والأسعار والخدمات داخل اللعبة&nbsp;خيالية.</p>
+    </div>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <a class="logo" href="./">القطيف <span>3D</span></a>
+      <a class="quiet" href="qatif/">افتح اللعبة</a>
+    </div>
+    <p class="attr">Map data © OpenStreetMap contributors · Imagery © Esri, Maxar, Earthstar Geographics · Weather: Open-Meteo · Page images: screenshots of the game itself</p>
+  </div>
+</footer>
+
+<script>
+// تفاصيل الزاوية: ساعة القطيف والتاريخ الهجري الآن، وحرارة القطيف الحالية من Open-Meteo إن توفرت
+(() => {
+  const el = document.getElementById('live');
+  let temp = '';
+  const tick = () => {
+    const now = new Date();
+    let t = '', h = '';
+    try { t = now.toLocaleTimeString('ar-SA-u-nu-latn', { timeZone: 'Asia/Riyadh', hour: 'numeric', minute: '2-digit' }); } catch (e) {}
+    try { h = now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn', { timeZone: 'Asia/Riyadh', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
+    el.textContent = [t && 'الحين في القطيف ' + t, h, temp].filter(Boolean).join(' · ');
+  };
+  tick(); setInterval(tick, 30000);
+  const ctl = 'AbortController' in window ? new AbortController() : null;
+  if (ctl) setTimeout(() => ctl.abort(), 5000);
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=26.5585&longitude=50.01&current=temperature_2m', ctl ? { signal: ctl.signal } : {})
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { const v = d && d.current && d.current.temperature_2m; if (typeof v === 'number') { temp = Math.round(v) + '° الحرارة'; tick(); } })
+    .catch(() => {});
+})();
+</script>
 </body>
 </html>
